@@ -19,7 +19,7 @@ def _parse_named_cli_args(argv: Optional[List[str]] = None) -> argparse.Namespac
     return parser.parse_args(argv)
 
 
-def main(day: int, month: int, year: int) -> None:
+def main(day: int, month: int, year: int):
     desired_date = date(month=month, day=day, year=year)
     catholic_english_daily_reading_references = retrieve_reading_passages_for_date(
         reading_date=desired_date,
