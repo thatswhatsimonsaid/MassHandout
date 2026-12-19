@@ -22,6 +22,3 @@ ENV/
 
 # PyTest
 .pytest_cache/
-
-*.txt
-src/bible_reading_retrieval/books_*
