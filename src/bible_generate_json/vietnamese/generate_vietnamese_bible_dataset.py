@@ -16,7 +16,7 @@ from attr import dataclass
 from bs4 import BeautifulSoup, Comment, NavigableString, Tag
 from pydantic import BaseModel
 
-from src.bible_reading_retrieval.vietnamese.vietnamese_catholic_bible_books import (
+from src.bible_generate_json.vietnamese.vietnamese_catholic_bible_books import (
     KTCG_BOOK_ID_TO_VIETNAMESE_BOOK,
     CatholicVietnameseBibleBook,
 )
@@ -26,9 +26,6 @@ class KTCGKPV_Version(IntEnum):
     KT2011 = 1  # KPA : ấn bản KT 2011 (all 73 Catholic books)
     KT2021 = 2  # KPB : ấn bản KT 2021 (currently 8 Old Testament books on ktcgkpv.org)
     LCCMN = 3  # KPA : ấn bản LCCMN (all 73 Catholic books, same text as KT 2011)
-
-
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 
 @dataclass
@@ -56,8 +53,11 @@ class CONSTANTS:
     # Daniel 3 Greek addition (24*..90*) has 67 verses; trailing Aramaic 24..33 map to NABRE 91..100.
     DANIEL_CH3_ARAMAIC_OFFSET = 67
 
-    GENERATED_DATA_DIR = PROJECT_ROOT / "src/bible_reading_retrieval/vietnamese/generated_data"
-    OUTPUT_DIR = GENERATED_DATA_DIR / "books"
+    VIETNAMESE_BIBLE_TRANSLATION = "kt2011"
+    OUTPUT_DIR = Path(f"{os.getcwd()}/src/bible_generate_json/vietnamese/generated_data/books")
+    OUTPUT_FILE = Path(
+        f"{os.getcwd()}/src/bible_generate_json/vietnamese/generated_data/{VIETNAMESE_BIBLE_TRANSLATION}.json"
+    )
 
 
 class CatholicBibleVerseContent(BaseModel):
@@ -373,7 +373,7 @@ def main(
     force: bool = False,
 ) -> None:
     CONSTANTS.OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    output_file = CONSTANTS.GENERATED_DATA_DIR / f"{version.name.lower()}.json"
+    output_file = CONSTANTS.OUTPUT_FILE.with_name(f"{version.name.lower()}.json")
 
     session = requests.Session()
     session.headers.update({"User-Agent": CONSTANTS.USER_AGENT})

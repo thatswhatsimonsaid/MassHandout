@@ -1,11 +1,10 @@
 import argparse
-import json
 import sys
 from datetime import date
-from typing import List, Optional, Tuple
+from typing import List, Optional
 
-from src.bible_reading_retrieval import english_bible_api, vietnamese_bible_api
-from src.ordo.daily_catholic_reading_api import get_catholic_daily_reading_reference
+from src.bible_generate_json.bible_dataset_service import BibleLanguage
+from src.bible_reading_retrieval.bible_reading_retrieval_service import retrieve_reading_passages_for_date
 from src.ordo.liturgical_calendar_api import LiturgicalCalendarAPIWrapper
 
 
@@ -21,12 +20,16 @@ def _parse_named_cli_args(argv: Optional[List[str]] = None) -> argparse.Namespac
 
 
 def main(day: int, month: int, year: int) -> None:
-    catholic_daily_reading_reference = get_catholic_daily_reading_reference(day=day, month=month, year=year)
+    desired_date = date(month=month, day=day, year=year)
+    catholic_english_daily_reading_references = retrieve_reading_passages_for_date(
+        reading_date=desired_date,
+        bible_language=BibleLanguage.ENGLISH,
+    )
 
     lit_cal_api = LiturgicalCalendarAPIWrapper(year=year)
     # catholic_yearly_ordo_liturgical_calendar_info = lit_cal_api.get_yearly_ordo_liturgical_calendar_info()
     catholic_daily_ordo_liturgical_calendar_info = lit_cal_api.get_daily_ordo_liturgical_calendar_info(
-        day=day, month=month
+        target_date=desired_date
     )
 
     celebrations_for_day = list(map(lambda entry: str(entry.get("name")), catholic_daily_ordo_liturgical_calendar_info))
@@ -37,25 +40,15 @@ def main(day: int, month: int, year: int) -> None:
         print(f"Additionally we also celebrate the following celebrations today: {bulleted_list}")
     print()
 
-    english_bible_section_entries: List[Tuple[str, str]] = []
-    vietnamese_bible_section_entries: List[Tuple[str, str]] = []
-    for (
-        lit_word_section,
-        bible_passage_reference_english,
-    ) in catholic_daily_reading_reference.readings.model_dump().items():
-        english_bible_section_entry = english_bible_api.get_english_bible_section(
-            lit_word_section, bible_passage_reference_english
-        )
-        if english_bible_section_entry[1] is not None:
-            english_bible_section_entries.append(english_bible_section_entry)
-        vietnamese_bible_section_entry = vietnamese_bible_api.get_vietnamese_bible_section(
-            lit_word_section, bible_passage_reference_english
-        )
-        if vietnamese_bible_section_entry[1] is not None:
-            vietnamese_bible_section_entries.append(vietnamese_bible_section_entry)
+    catholic_vietnamese_daily_reading_references = retrieve_reading_passages_for_date(
+        reading_date=desired_date,
+        bible_language=BibleLanguage.VIETNAMESE,
+    )
 
-    print(json.dumps(english_bible_section_entries, indent=2, ensure_ascii=False))
-    print(json.dumps(vietnamese_bible_section_entries, indent=2, ensure_ascii=False))
+    print(catholic_english_daily_reading_references)
+    print("Length of English Entry(ies):", len(catholic_english_daily_reading_references))
+    print(catholic_vietnamese_daily_reading_references)
+    print("Length of Vietnamese Entry(ies):", len(catholic_vietnamese_daily_reading_references))
 
 
 if __name__ == "__main__":

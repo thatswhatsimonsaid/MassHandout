@@ -19,3 +19,9 @@ ENV/
 
 # Formatting/Linting
 .ruff_cache/
+
+# PyTest
+.pytest_cache/
+
+*.txt
+src/bible_reading_retrieval/books_*

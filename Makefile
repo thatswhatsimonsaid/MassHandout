@@ -31,6 +31,10 @@ generate-english-bible-json:
 generate-vietnamese-bible-json:
 	time PYTHONPATH=. python3 src/bible_generate_json/vietnamese/generate_vietnamese_bible_dataset.py
 
+.PHONY: test
+test:
+	time pytest -m unit -vv -rA
+
 .PHONY: clean
 clean:
 	-rm -rf .venv
