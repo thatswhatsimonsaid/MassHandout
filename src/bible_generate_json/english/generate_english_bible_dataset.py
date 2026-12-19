@@ -14,7 +14,7 @@ from bs4 import BeautifulSoup, Tag
 from bs4.element import PageElement
 from pydantic import BaseModel
 
-from src.bible_reading_retrieval.english.english_catholic_bible_books import CatholicEnglishBibleBook
+from src.bible_generate_json.english.english_catholic_bible_books import CatholicEnglishBibleBook
 
 
 @dataclass
@@ -28,8 +28,9 @@ class CONSTANTS:
     CHAPTERS_FILE = Path(
         f"{os.getcwd()}/src/bible_generate_json/english/prerequisite_data/bible-english-nabre-book-chapters.json"
     )
-    OUTPUT_DIR = Path(f"{os.getcwd()}/src/bible_reading_retrieval/english/generated_data/books")
-    OUTPUT_FILE = Path(f"{os.getcwd()}/src/bible_reading_retrieval/english/generated_data/nabre.json")
+    ENGLISH_BIBLE_TRANSLATION = "nabre"
+    OUTPUT_DIR = Path(f"{os.getcwd()}/src/bible_generate_json/english/generated_data/books")
+    OUTPUT_FILE = Path(f"{os.getcwd()}/src/bible_generate_json/english/generated_data/{ENGLISH_BIBLE_TRANSLATION}.json")
 
 
 class CatholicBibleVerseContent(BaseModel):
