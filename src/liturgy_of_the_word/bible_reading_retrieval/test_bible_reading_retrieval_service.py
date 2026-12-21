@@ -4,12 +4,12 @@ from typing import List
 import pytest
 
 from src.bible_generate_json.bible_dataset_service import BibleLanguage
-from src.bible_reading_retrieval import bible_reading_retrieval_service
-from src.bible_reading_retrieval.catholic_readings_models import (
+from src.liturgy_of_the_word.bible_reading_retrieval import bible_reading_retrieval_service
+from src.liturgy_of_the_word.bible_reading_retrieval.catholic_readings_models import (
     DailyReading,
     HolySaturdayAdditionalReadings,
 )
-from src.bible_reading_retrieval.liturgy_of_the_word_section import (
+from src.liturgy_of_the_word.liturgy_of_the_word_models import (
     LiturgyOfTheWordSectionEnglish,
     LiturgyOfTheWordSectionVietnamese,
 )

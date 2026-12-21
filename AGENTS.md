@@ -8,11 +8,12 @@ AI Agent Context for `MassHandout` — A bilingual (English and Vietnamese) Cath
 
 `MassHandout` is organized around modular Python packages under `src/` paired with a Streamlit entry point (`app.py`) and standardized developer tooling (`Makefile`, `pyproject.toml`, `requirements.txt`):
 
-- **`src/ordo/`**: Liturgical Calendar API integration (`LiturgicalCalendarAPIWrapper`) and CLI orchestration for fetching daily liturgical celebrations alongside English and Vietnamese readings.
+- **`src/liturgy_of_the_word/`**: Core Liturgy of the Word package containing CLI orchestration (`liturgy_of_the_word.py`), bilingual section enums (`liturgy_of_the_word_models.py`), Liturgical Calendar API integration (`ordo/`), and Catholic Readings API clients and retrieval services (`bible_reading_retrieval/`):
+  - **`src/liturgy_of_the_word/ordo/`**: Liturgical Calendar API integration (`LiturgicalCalendarAPIWrapper`).
+  - **`src/liturgy_of_the_word/bible_reading_retrieval/`**: Client integrations for the English (CREA) and Vietnamese (CRVA) Catholic Readings APIs, Pydantic data models (`catholic_readings_models.py`), and the unified reading retrieval service (`bible_reading_retrieval_service.py`).
+- **`src/liturgy_of_the_eucharist/`**: Reserved package directory for Liturgy of the Eucharist assembly logic.
 - **`src/bible_generate_json/`**: English (NABRE) and Vietnamese (KT2011) Catholic Bible JSON dataset generators, book normalization enums, and scripture verse parsing/lookup services (`bible_dataset_service.py`).
-- **`src/bible_reading_retrieval/`**: Client integrations for the English (CREA) and Vietnamese (CRVA) Catholic Readings APIs, Pydantic data models (`catholic_readings_models.py`), Liturgy of the Word section enums (`liturgy_of_the_word_section.py`), and the unified reading retrieval service (`bible_reading_retrieval_service.py`).
 - **`src/config/`**: Configuration modules for single-date and batch booklet generation settings.
-- **`src/liturgy_of_the_word/`**: Reserved package directory for Liturgy of the Word assembly logic.
 - **Tests**: Unit tests are colocated with their respective modules under `src/**/` using `test_*.py` naming and `@pytest.mark.unit()` markers.
 
 ## Key Paths
@@ -26,14 +27,15 @@ AI Agent Context for `MassHandout` — A bilingual (English and Vietnamese) Cath
 | `pyproject.toml` | Ruff formatting/linting settings (`line-length = 120`, rules `F`, `W`, `I`) and Pytest discovery config. |
 | `requirements.txt` | Pinned Python package dependencies. |
 | `app.py` | Streamlit web application entrypoint for booklet generation and email delivery. |
-| `src/ordo/liturgical_calendar_api.py` | Wrapper for fetching and caching yearly/daily liturgical calendar celebrations. |
-| `src/ordo/main.py` | CLI entrypoint for retrieving daily liturgical celebrations and bilingual reading references. |
+| `src/liturgy_of_the_word/liturgy_of_the_word.py` | CLI entrypoint for retrieving daily liturgical celebrations and bilingual reading passages. |
+| `src/liturgy_of_the_word/liturgy_of_the_word_models.py` | Bilingual `StrEnum` mappings (`LiturgyOfTheWordSectionEnglish`, `LiturgyOfTheWordSectionVietnamese`) for Liturgy of the Word sections. |
+| `src/liturgy_of_the_word/ordo/liturgical_calendar_api.py` | Wrapper for fetching and caching yearly/daily liturgical calendar celebrations. |
+| `src/liturgy_of_the_word/bible_reading_retrieval/bible_reading_retrieval_service.py` | Unified service mapping English/Vietnamese API readings into Liturgy of the Word sections. |
+| `src/liturgy_of_the_word/bible_reading_retrieval/catholic_readings_models.py` | Pydantic models (`DailyReading`, `HolySaturdayAdditionalReadings`) and JSON normalization helpers. |
+| `src/liturgy_of_the_word/bible_reading_retrieval/english/english_catholic_readings_api.py` | HTTP client and parser for the English Catholic Readings API (CREA). |
+| `src/liturgy_of_the_word/bible_reading_retrieval/vietnamese/vietnamese_catholic_readings_api.py` | HTTP client and parser for the Vietnamese Catholic Readings API (CRVA). |
+| `src/liturgy_of_the_eucharist/` | Reserved package directory for Liturgy of the Eucharist assembly logic. |
 | `src/bible_generate_json/bible_dataset_service.py` | Bible language enum, Pydantic verse reference model, and reference parsing/lookup logic. |
-| `src/bible_reading_retrieval/bible_reading_retrieval_service.py` | Unified service mapping English/Vietnamese API readings into Liturgy of the Word sections. |
-| `src/bible_reading_retrieval/catholic_readings_models.py` | Pydantic models (`DailyReading`, `HolySaturdayAdditionalReadings`) and JSON normalization helpers. |
-| `src/bible_reading_retrieval/liturgy_of_the_word_section.py` | Bilingual `StrEnum` mappings for Liturgy of the Word sections. |
-| `src/bible_reading_retrieval/english/english_catholic_readings_api.py` | HTTP client and parser for the English Catholic Readings API (CREA). |
-| `src/bible_reading_retrieval/vietnamese/vietnamese_catholic_readings_api.py` | HTTP client and parser for the Vietnamese Catholic Readings API (CRVA). |
 | `src/config/` | Booklet generation configuration dictionaries (`single_config.py`, `experiment_config.py`). |
 
 ## Coding Conventions
@@ -58,7 +60,7 @@ AI Agent Context for `MassHandout` — A bilingual (English and Vietnamese) Cath
 
 ## AI-Specific Guidance
 
-- **Verification after edits**: Run `make fmt-check`, `make lint-check`, and `make test` after modifying Python files. When invoking `src/` modules directly, run with `PYTHONPATH=.` (e.g., `PYTHONPATH=. python3 -m src.ordo.main`).
+- **Verification after edits**: Run `make fmt-check`, `make lint-check`, and `make test` after modifying Python files. When invoking `src/` modules directly, run with `PYTHONPATH=.` (e.g., `PYTHONPATH=. python3 -m src.liturgy_of_the_word.liturgy_of_the_word`).
 - **Offline/Mocked testing**: Unit tests must mock external HTTP calls (such as CREA, CRVA, and Liturgical Calendar endpoints) via `monkeypatch` rather than making live network requests.
 - **Tooling scope**: `pyproject.toml` limits `ruff` to `app.py` and `src/**/*.py`; if adding new top-level Python packages or entrypoints, update `[tool.ruff].include` accordingly.
 - **Generated & ignored artifacts**: Do not commit generated `.docx`, `.txt`, or `.venv` outputs (already ignored in `.gitignore`).

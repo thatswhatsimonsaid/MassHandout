@@ -3,13 +3,16 @@ from datetime import date
 from typing import Dict, List, NotRequired, Sequence, Tuple, Type, TypedDict, Union
 
 from src.bible_generate_json.bible_dataset_service import BibleLanguage
-from src.bible_reading_retrieval.catholic_readings_models import DailyReading, HolySaturdayAdditionalReadings
-from src.bible_reading_retrieval.english import english_catholic_readings_api
-from src.bible_reading_retrieval.liturgy_of_the_word_section import (
+from src.liturgy_of_the_word.bible_reading_retrieval.catholic_readings_models import (
+    DailyReading,
+    HolySaturdayAdditionalReadings,
+)
+from src.liturgy_of_the_word.bible_reading_retrieval.english import english_catholic_readings_api
+from src.liturgy_of_the_word.bible_reading_retrieval.vietnamese import vietnamese_catholic_readings_api
+from src.liturgy_of_the_word.liturgy_of_the_word_models import (
     LiturgyOfTheWordSectionEnglish,
     LiturgyOfTheWordSectionVietnamese,
 )
-from src.bible_reading_retrieval.vietnamese import vietnamese_catholic_readings_api
 
 LiturgyOfTheWordSection = Union[LiturgyOfTheWordSectionEnglish, LiturgyOfTheWordSectionVietnamese]
 LiturgyOfTheWordSectionEnum = Union[Type[LiturgyOfTheWordSectionEnglish], Type[LiturgyOfTheWordSectionVietnamese]]

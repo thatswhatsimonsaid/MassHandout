@@ -10,11 +10,12 @@ Welcome to the developer guide for **`MassHandout`**, a bilingual (English and V
 
 The active codebase is organized into modular Python packages under `src/`, paired with a Streamlit web interface (`app.py`) and standardized task runners (`Makefile`, `pyproject.toml`, `requirements.txt`):
 
-- **`src/ordo/`** — Integrates with the Liturgical Calendar API (`LiturgicalCalendarAPIWrapper`) and provides a CLI entrypoint (`main.py`) for fetching daily liturgical celebrations alongside English and Vietnamese readings.
+- **`src/liturgy_of_the_word/`** — Core Liturgy of the Word package containing CLI orchestration (`liturgy_of_the_word.py`), bilingual section enums (`liturgy_of_the_word_models.py`), Liturgical Calendar API integration (`ordo/`), and Catholic Readings API clients and retrieval services (`bible_reading_retrieval/`):
+  - **`src/liturgy_of_the_word/ordo/`** — Integrates with the Liturgical Calendar API (`LiturgicalCalendarAPIWrapper`) for fetching daily liturgical celebrations.
+  - **`src/liturgy_of_the_word/bible_reading_retrieval/`** — Integrates with the English (CREA) and Vietnamese (CRVA) Catholic Readings APIs, defines Pydantic data models (`catholic_readings_models.py`), and exposes the unified retrieval service (`bible_reading_retrieval_service.py`).
+- **`src/liturgy_of_the_eucharist/`** — Reserved package directory for Liturgy of the Eucharist assembly logic.
 - **`src/bible_generate_json/`** — Generates English (NABRE) and Vietnamese (KT2011) Catholic Bible JSON datasets, normalizes book names via enums, and exposes scripture verse parsing and lookup (`bible_dataset_service.py`).
-- **`src/bible_reading_retrieval/`** — Integrates with the English (CREA) and Vietnamese (CRVA) Catholic Readings APIs, defines Pydantic data models (`catholic_readings_models.py`) and Liturgy of the Word section enums (`liturgy_of_the_word_section.py`), and exposes the unified retrieval service (`bible_reading_retrieval_service.py`).
 - **`src/config/`** — Configuration dictionaries for single-date and batch booklet generation.
-- **`src/liturgy_of_the_word/`** — Reserved package directory for Liturgy of the Word assembly logic.
 - **Colocated Unit Tests** — Tests live alongside their modules under `src/**/` using `test_*.py` naming and `@pytest.mark.unit()` markers.
 
 ### Key Paths
@@ -29,14 +30,15 @@ The active codebase is organized into modular Python packages under `src/`, pair
 | `pyproject.toml` | Ruff formatting/linting configuration (`line-length = 120`, rules `F`, `W`, `I`) and Pytest discovery settings. |
 | `requirements.txt` | Pinned Python dependencies. |
 | `app.py` | Streamlit web app entrypoint for generating and emailing booklets. |
-| `src/ordo/liturgical_calendar_api.py` | Client wrapper for fetching and caching yearly/daily liturgical celebrations. |
-| `src/ordo/main.py` | CLI entrypoint for daily liturgical celebrations and bilingual reading lookups. |
+| `src/liturgy_of_the_word/liturgy_of_the_word.py` | CLI entrypoint for daily liturgical celebrations and bilingual reading lookups. |
+| `src/liturgy_of_the_word/liturgy_of_the_word_models.py` | Bilingual `StrEnum` mappings (`LiturgyOfTheWordSectionEnglish`, `LiturgyOfTheWordSectionVietnamese`) for Liturgy of the Word sections. |
+| `src/liturgy_of_the_word/ordo/liturgical_calendar_api.py` | Client wrapper for fetching and caching yearly/daily liturgical celebrations. |
+| `src/liturgy_of_the_word/bible_reading_retrieval/bible_reading_retrieval_service.py` | Unified service mapping English and Vietnamese readings into Liturgy of the Word sections. |
+| `src/liturgy_of_the_word/bible_reading_retrieval/catholic_readings_models.py` | Pydantic models (`DailyReading`, `HolySaturdayAdditionalReadings`) and JSON normalization helpers. |
+| `src/liturgy_of_the_word/bible_reading_retrieval/english/english_catholic_readings_api.py` | HTTP client and parser for the English Catholic Readings API (CREA). |
+| `src/liturgy_of_the_word/bible_reading_retrieval/vietnamese/vietnamese_catholic_readings_api.py` | HTTP client and parser for the Vietnamese Catholic Readings API (CRVA). |
+| `src/liturgy_of_the_eucharist/` | Reserved package directory for Liturgy of the Eucharist assembly logic. |
 | `src/bible_generate_json/bible_dataset_service.py` | Bible language enum, Pydantic verse reference model, and reference parsing/lookup. |
-| `src/bible_reading_retrieval/bible_reading_retrieval_service.py` | Unified service mapping English and Vietnamese readings into Liturgy of the Word sections. |
-| `src/bible_reading_retrieval/catholic_readings_models.py` | Pydantic models (`DailyReading`, `HolySaturdayAdditionalReadings`) and JSON normalization helpers. |
-| `src/bible_reading_retrieval/liturgy_of_the_word_section.py` | Bilingual `StrEnum` mappings for Liturgy of the Word sections. |
-| `src/bible_reading_retrieval/english/english_catholic_readings_api.py` | HTTP client and parser for the English Catholic Readings API (CREA). |
-| `src/bible_reading_retrieval/vietnamese/vietnamese_catholic_readings_api.py` | HTTP client and parser for the Vietnamese Catholic Readings API (CRVA). |
 | `src/config/` | Booklet generation settings (`single_config.py`, `experiment_config.py`). |
 
 ---
@@ -62,7 +64,7 @@ The active codebase is organized into modular Python packages under `src/`, pair
    Include `PYTHONPATH=.` when invoking modules under `src/`:
 
    ```bash
-   PYTHONPATH=. python3 -m src.ordo.main
+   PYTHONPATH=. python3 -m src.liturgy_of_the_word.liturgy_of_the_word
    ```
 
 4. **Regenerate Bible JSON datasets (when needed):**
