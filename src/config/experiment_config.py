@@ -6,7 +6,7 @@ EXPERIMENT_CONFIG = {
         "hymns": {},
         "reading1": {"lang": "eng", "option_index": 0},
         "psalm": {"lang": "viet", "option_index": 0},
-        "reading2": {"lang": "eng", "option_index": 0},
+        "reading2": {"lang": "viet", "option_index": 0},
         "alleluia": {"lang": "viet", "option_index": 0},
         "gospel": {"lang": "eng", "option_index": 0},
     },
