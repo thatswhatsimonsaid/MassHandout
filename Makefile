@@ -3,6 +3,9 @@
 
 SHELL := /bin/bash
 
+.PHONY: all
+all: run
+
 include Makefile.tools
 
 GITVERSION := .bin/gitversion
@@ -12,9 +15,6 @@ tools: .bin/gitversion
 
 .PHONY: init
 init: tools
-
-.PHONY: all
-all: run
 
 .PHONY: run
 run:
