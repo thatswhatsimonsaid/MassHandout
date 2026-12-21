@@ -14,7 +14,7 @@ tools: .bin/gitversion
 init: tools
 
 .PHONY: all
-all: init run
+all: run
 
 .PHONY: run
 run:
