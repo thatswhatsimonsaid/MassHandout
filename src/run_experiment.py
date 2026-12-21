@@ -33,28 +33,26 @@ DATES=({dates_str})
 TARGET_DATE=${{DATES[$SLURM_ARRAY_TASK_ID]}}
 
 python -c "
-import asyncio
-from config.experiment_config import EXPERIMENT_CONFIG as CONFIG
-from src.scrapers import scrape_usccb_async, get_thanhlinh_url_dynamically, scrape_thanhlinh
-from src.parsers import prepare_template_data
-from src.builder import create_booklet_docx
 import os
+from datetime import datetime
+from src.build_booklet.builder import build_booklet_template_data, create_booklet_docx
+from src.config.experiment_config import EXPERIMENT_CONFIG as CONFIG
+from src.liturgy_of_the_word.liturgy_of_the_word_service import generate_liturgy_of_the_word_section_content
 
-async def main():
-    date_str = '$TARGET_DATE'
-    os.makedirs(CONFIG['output_dir'], exist_ok=True)
-    user_inputs = CONFIG['default_inputs'].copy()
-    user_inputs['date'] = date_str
+date_str = '$TARGET_DATE'
+os.makedirs(CONFIG['output_dir'], exist_ok=True)
+user_inputs = CONFIG['default_inputs'].copy()
+user_inputs['date'] = date_str
+target_date = datetime.strptime(date_str, '%m%d%y').date()
 
-    scraped_eng = await scrape_usccb_async(date_str)
-    thanhlinh_url = get_thanhlinh_url_dynamically(date_str)
-    scraped_viet = scrape_thanhlinh(thanhlinh_url)
-
-    final_data = prepare_template_data(user_inputs, scraped_eng, scraped_viet)
-    filename = os.path.join(CONFIG['output_dir'], f'Mass_Booklet_{{date_str}}.docx')
-    create_booklet_docx(user_inputs, final_data, filename=filename)
-
-asyncio.run(main())
+liturgy_content = generate_liturgy_of_the_word_section_content(
+    day=target_date.day,
+    month=target_date.month,
+    year=target_date.year,
+)
+final_data = build_booklet_template_data(user_inputs, liturgy_content)
+filename = os.path.join(CONFIG['output_dir'], f'Mass_Booklet_{{date_str}}.docx')
+create_booklet_docx(user_inputs, final_data, filename=filename)
 "
 """
     sbatch_path = os.path.join(job_dir, "run_mass_array.sbatch")

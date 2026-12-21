@@ -1,26 +1,58 @@
-import asyncio
 import os
+from datetime import date
+from enum import StrEnum
 
-from src.builder import create_booklet_docx
+from attr import dataclass
+
+from src.build_booklet.builder import build_booklet_template_data, create_booklet_docx
 from src.config.single_config import SINGLE_CONFIG
-from src.parsing.parsers import prepare_template_data
-from src.scraping.scrapers import get_thanhlinh_url_dynamically, scrape_thanhlinh, scrape_usccb_async
+from src.liturgy_of_the_word.liturgy_of_the_word_service import generate_liturgy_of_the_word_section_content
+
+_READING_SECTIONS = ("reading1", "psalm", "reading2", "alleluia", "gospel")
 
 
-async def internal_main(custom_date: str = None, custom_org: str = None):
-    user_inputs = SINGLE_CONFIG.copy()
-    if custom_date:
-        user_inputs["date"] = custom_date
-    if custom_org:
-        user_inputs["organization"] = custom_org
+class ReadingLanguageMode(StrEnum):
+    ENGLISH = "English"
+    VIETNAMESE = "Vietnamese"
+    MIXED = "Mixed (Matches 'SINGLE_CONFIG'/'EXPERIMENT_CONFIG' defaults)"
 
-    date_str = user_inputs["date"]
 
-    scraped_eng = await scrape_usccb_async(date_str)
-    thanhlinh_url = get_thanhlinh_url_dynamically(date_str)
-    scraped_viet = scrape_thanhlinh(thanhlinh_url)
+@dataclass
+class CONSTANTS:
+    DEFAULT_CUSTOM_DATE = date.today()
+    DEFAULT_CUSTOM_ORG = "VEYM Organization"
+    DEFAULT_LANGUAGE_MODE = ReadingLanguageMode.MIXED
 
-    final_data = prepare_template_data(user_inputs, scraped_eng, scraped_viet)
+
+def _apply_reading_language_mode(user_inputs: dict[str, object], language_mode: ReadingLanguageMode):
+    if language_mode == ReadingLanguageMode.MIXED:
+        return
+    target_lang = "eng" if language_mode == ReadingLanguageMode.ENGLISH else "viet"
+    for section in _READING_SECTIONS:
+        raw_conf = user_inputs.get(section)
+        section_conf = dict(raw_conf) if isinstance(raw_conf, dict) else {}
+        section_conf["lang"] = target_lang
+        user_inputs[section] = section_conf
+
+
+def internal_main(
+    custom_date: date = CONSTANTS.DEFAULT_CUSTOM_DATE,
+    custom_org: str = CONSTANTS.DEFAULT_CUSTOM_ORG,
+    language_mode: ReadingLanguageMode = CONSTANTS.DEFAULT_LANGUAGE_MODE,
+) -> str:
+    """Generate a bilingual Mass booklet .docx for the given date, organization, and reading language mode."""
+    user_inputs: dict[str, object] = dict(SINGLE_CONFIG)
+    date_str = custom_date.strftime("%m%d%y")
+    user_inputs["date"] = date_str
+    user_inputs["organization"] = custom_org
+    _apply_reading_language_mode(user_inputs, language_mode)
+
+    liturgy_content = generate_liturgy_of_the_word_section_content(
+        day=custom_date.day,
+        month=custom_date.month,
+        year=custom_date.year,
+    )
+    final_data = build_booklet_template_data(user_inputs, liturgy_content)
 
     output_dir = "output"
     os.makedirs(output_dir, exist_ok=True)
@@ -32,4 +64,4 @@ async def internal_main(custom_date: str = None, custom_org: str = None):
 
 
 if __name__ == "__main__":
-    asyncio.run(internal_main())
+    internal_main()
