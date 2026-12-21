@@ -1,8 +1,7 @@
 import os
+from dataclasses import dataclass
 from datetime import date
 from enum import StrEnum
-
-from attr import dataclass
 
 from src.build_booklet.builder import build_booklet_template_data, create_booklet_docx
 from src.config.single_config import SINGLE_CONFIG

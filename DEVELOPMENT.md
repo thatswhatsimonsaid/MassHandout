@@ -2,7 +2,7 @@
 
 > **Keep this guide current.** Whenever a merge request (MR) introduces significant changes to the repository layout, tooling, conventions, or development workflows, please update `DEVELOPMENT.md`, `AGENTS.md`, and (when architecture changes) the high-level system design diagram in `images/mass_handout_high_level_system_design_diagram.png` within that same MR.
 
-Welcome to the developer guide for **`MassHandout`**, a bilingual (English and Vietnamese) Catholic Mass booklet generator and liturgy data retrieval toolkit built with Python, Pydantic, `attrs`, Requests, `python-docx`, Streamlit, Pytest, and Ruff.
+Welcome to the developer guide for **`MassHandout`**, a bilingual (English and Vietnamese) Catholic Mass booklet generator and liturgy data retrieval toolkit built with Python, Pydantic, Requests, `python-docx`, Streamlit, Pytest, and Ruff.
 
 ---
 
@@ -123,7 +123,7 @@ All formatting, linting, and unit test checks are wrapped in the `Makefile` and 
 - **File Naming**: Use `snake_case.py` for Python modules and `test_<module>.py` for colocated unit tests.
 - **Explicit `None` Checks**: Prefer `if obj is not None:` / `if obj is None:` over `!= None` or implicit truthiness checks on optional values.
 - **Strong Typing**: Avoid `Any` wherever possible. Use concrete types, `object`, `Mapping[str, object]`, `TypedDict`, `StrEnum`, `Optional[T]`, Pydantic `BaseModel`, and explicit return type annotations (omit `-> None` on functions returning `None`).
-- **Module Constants**: Use `@dataclass` `CONSTANTS` classes (via `attr.dataclass`) for HTTP/API constants to stay consistent with CREA, CRVA, and dataset generator modules.
+- **Module Constants**: Use `@dataclass` `CONSTANTS` classes (via `dataclasses.dataclass`) for HTTP/API constants to stay consistent with CREA, CRVA, and dataset generator modules.
 - **Generated Artifacts**: Do not commit generated `.docx`, `.txt`, or `.venv` files (already excluded in `.gitignore`).
 
 ---

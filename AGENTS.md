@@ -2,7 +2,7 @@
 
 > **Keep this file current.** If any future MR introduces a significant change to repository structure, tooling, conventions, or core workflows, update `AGENTS.md` (and the high-level system design diagram in `images/mass_handout_high_level_system_design_diagram.png` when architecture changes) within that same MR so agent context stays accurate.
 
-AI Agent Context for `MassHandout` — A bilingual (English and Vietnamese) Catholic Mass booklet generator and liturgy data retrieval toolkit built with Python, Pydantic, `attrs`, Requests, `python-docx`, Streamlit, Pytest, and Ruff.
+AI Agent Context for `MassHandout` — A bilingual (English and Vietnamese) Catholic Mass booklet generator and liturgy data retrieval toolkit built with Python, Pydantic, Requests, `python-docx`, Streamlit, Pytest, and Ruff.
 
 ## Context
 
@@ -62,7 +62,7 @@ AI Agent Context for `MassHandout` — A bilingual (English and Vietnamese) Cath
   - All changes must pass `make fmt-check` and `make lint-check`.
   - Use explicit `None` comparisons (`if obj is not None:` / `if obj is None:`) instead of `!= None` or implicit truthy checks on optional values.
   - Avoid `Any` wherever possible; prefer concrete types, `object`, `Mapping[str, object]`, `TypedDict`, `StrEnum`, `Optional[T]`, Pydantic `BaseModel`, and explicit return type annotations (omit `-> None` on functions returning `None`).
-  - Use `@dataclass` `CONSTANTS` classes (via `attr.dataclass`) for module HTTP/API constants where matching existing CREA/CRVA and dataset generator patterns.
+  - Use `@dataclass` `CONSTANTS` classes (via `dataclasses.dataclass`) for module HTTP/API constants where matching existing CREA/CRVA and dataset generator patterns.
   - Verify functionality before requesting review (run `make test`, include screenshots for UI changes, and add/update unit tests as coverage expands).
   - Always develop on a dedicated feature branch (never push directly to `main`), ensure all branch checks pass, and obtain an MR approval before merging into `main`.
 
