@@ -1,12 +1,12 @@
 # AGENTS.md
 
-> **Keep this file current.** If any future MR introduces a significant change to repository structure, tooling, conventions, or core workflows, update `AGENTS.md` within that same MR so agent context stays accurate.
+> **Keep this file current.** If any future MR introduces a significant change to repository structure, tooling, conventions, or core workflows, update `AGENTS.md` (and the high-level system design diagram in `images/mass_handout_high_level_system_design_diagram.png` when architecture changes) within that same MR so agent context stays accurate.
 
 AI Agent Context for `MassHandout` — A bilingual (English and Vietnamese) Catholic Mass booklet generator and liturgy data retrieval toolkit built with Python, Pydantic, `attrs`, Requests, `python-docx`, Streamlit, Pytest, and Ruff.
 
 ## Context
 
-`MassHandout` is organized around modular Python packages under `src/` paired with a Streamlit entry point (`app.py`) and standardized developer tooling (`Makefile`, `pyproject.toml`, `requirements.txt`):
+`MassHandout` is organized around modular Python packages under `src/` paired with a Streamlit entry point (`app.py`) and standardized developer tooling (`Makefile`, `pyproject.toml`, `requirements.txt`). As illustrated in `images/mass_handout_high_level_system_design_diagram.png` (embedded in `README.md`), the system assembles a bilingual **Mass Booklet** from **Liturgy of the Word** (CREA and CRVA), **Liturgy of the Eucharist** (congregation responses), and **Song(s)** (image/PDF uploads or typed lyrics), backed by **Bible API** integrations (`English: NABRE -> CAB`, `Vietnamese: CGKPV / KPA`), for delivery to the **Mass Handout (Frontend UI) - Dashboard** and **VEYM App**:
 
 - **`src/liturgy_of_the_word/`**: Core Liturgy of the Word package containing CLI orchestration (`liturgy_of_the_word.py`), bilingual section enums (`liturgy_of_the_word_models.py`), Liturgical Calendar API integration (`ordo/`), and Catholic Readings API clients and retrieval services (`bible_reading_retrieval/`):
   - **`src/liturgy_of_the_word/ordo/`**: Liturgical Calendar API integration (`LiturgicalCalendarAPIWrapper`).
@@ -21,6 +21,8 @@ AI Agent Context for `MassHandout` — A bilingual (English and Vietnamese) Cath
 | Path | Purpose |
 |------|---------|
 | `AGENTS.md` | Primary AI agent context and repository conventions (`CLAUDE.md` and `GEMINI.md` symlink here). |
+| `README.md` | Project overview, contributors, usage guide, and embedded high-level system design diagram. |
+| `images/mass_handout_high_level_system_design_diagram.png` | High-level system design diagram (maintained in Excalidraw or an equivalent diagramming tool). |
 | `Makefile` | Developer task runner (`tools`, `init`, `run`, `fmt`, `fmt-check`, `lint`, `lint-check`, `test`, `promote`, `clean`, dataset generation). |
 | `Makefile.tools` | Downloads pinned external CLI tools (`.bin/gitversion`) used for semantic version bumping. |
 | `.github/workflows/ci.yml` | Staged CI & Release Pipeline (branch & post-merge `fmt-check`, `lint-check`, `unit-test`; post-merge `detect-changes` + `promote`). |
@@ -64,7 +66,7 @@ AI Agent Context for `MassHandout` — A bilingual (English and Vietnamese) Cath
 - **Offline/Mocked testing**: Unit tests must mock external HTTP calls (such as CREA, CRVA, and Liturgical Calendar endpoints) via `monkeypatch` rather than making live network requests.
 - **Tooling scope**: `pyproject.toml` limits `ruff` to `app.py` and `src/**/*.py`; if adding new top-level Python packages or entrypoints, update `[tool.ruff].include` accordingly.
 - **Generated & ignored artifacts**: Do not commit generated `.docx`, `.txt`, or `.venv` outputs (already ignored in `.gitignore`).
-- **Documentation parity**: Update `AGENTS.md` in the same MR whenever you add core modules, change `Makefile` targets, or introduce new CI checks.
+- **Documentation & diagram parity**: Update `AGENTS.md` and `DEVELOPMENT.md` in the same MR whenever you add core modules, change `Makefile` targets, or introduce new CI checks. When changes affect high-level architecture, component boundaries, or external integrations, also update `images/mass_handout_high_level_system_design_diagram.png` (in Excalidraw or elsewhere) — or explicitly notify the user if the binary diagram needs to be re-exported.
 
 ## Commit & MR Conventions
 

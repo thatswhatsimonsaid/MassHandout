@@ -1,6 +1,6 @@
 # Development Guide
 
-> **Keep this guide current.** Whenever a merge request (MR) introduces significant changes to the repository layout, tooling, conventions, or development workflows, please update both `DEVELOPMENT.md` and `AGENTS.md` in that same MR.
+> **Keep this guide current.** Whenever a merge request (MR) introduces significant changes to the repository layout, tooling, conventions, or development workflows, please update `DEVELOPMENT.md`, `AGENTS.md`, and (when architecture changes) the high-level system design diagram in `images/mass_handout_high_level_system_design_diagram.png` within that same MR.
 
 Welcome to the developer guide for **`MassHandout`**, a bilingual (English and Vietnamese) Catholic Mass booklet generator and liturgy data retrieval toolkit built with Python, Pydantic, `attrs`, Requests, `python-docx`, Streamlit, Pytest, and Ruff.
 
@@ -18,12 +18,20 @@ The active codebase is organized into modular Python packages under `src/`, pair
 - **`src/config/`** — Configuration dictionaries for single-date and batch booklet generation.
 - **Colocated Unit Tests** — Tests live alongside their modules under `src/**/` using `test_*.py` naming and `@pytest.mark.unit()` markers.
 
+### High-Level System Design Diagram
+
+![Mass-Handout-High-Level-System-Design-Diagram](./images/mass_handout_high_level_system_design_diagram.png)
+
+> **Diagram Maintenance:** Whenever an MR introduces or modifies major system components, data flows, or external integrations (e.g., `Liturgy of the Word` / CREA & CRVA, `Liturgy of the Eucharist`, `Song(s)`, `Bible API`, `Mass Handout` Dashboard, or `VEYM App`), update the diagram in Excalidraw (or your diagramming tool) and re-export `images/mass_handout_high_level_system_design_diagram.png` in the same MR.
+
 ### Key Paths
 
 | Path | Purpose |
 |------|---------|
 | `DEVELOPMENT.md` | Human-friendly contributor and development workflow guide. |
 | `AGENTS.md` | AI agent context and repository conventions (`CLAUDE.md` and `GEMINI.md` symlink here). |
+| `README.md` | Project overview, contributors, usage guide, and embedded high-level system design diagram. |
+| `images/mass_handout_high_level_system_design_diagram.png` | High-level system design diagram (maintained in Excalidraw or an equivalent diagramming tool). |
 | `Makefile` | Common task commands (`tools`, `init`, `run`, `fmt`, `fmt-check`, `lint`, `lint-check`, `test`, `promote`, `clean`, dataset generation). |
 | `Makefile.tools` | Downloads pinned external CLI tools (`.bin/gitversion`) used for semantic version bumping. |
 | `.github/workflows/ci.yml` | Staged CI & Release Pipeline (`fmt-check`, `lint-check`, `unit-test` on PR and `main`; post-merge `detect-changes` + `promote`). |
@@ -122,7 +130,7 @@ All formatting, linting, and unit test checks are wrapped in the `Makefile` and 
 - **Pre-Merge Checklist**:
   1. Ensure `make fmt-check`, `make lint-check`, and `make test` all pass.
   2. Verify functionality (include unit tests and/or UI screenshots when applicable).
-  3. Update `DEVELOPMENT.md` and `AGENTS.md` if core modules, tooling, or workflows changed.
+  3. Update `DEVELOPMENT.md` and `AGENTS.md` if core modules, tooling, or workflows changed, and keep `images/mass_handout_high_level_system_design_diagram.png` (in Excalidraw or elsewhere) up to date when high-level system architecture or integrations change.
   4. Obtain MR approval before merging into `main`.
 - **CI Policy**: `.github/workflows/ci.yml` runs `fmt-check`, `lint-check`, and `unit-test` on both `pull_request` (`main`) and post-merge `push` (`main`), and runs `detect-changes` + `promote` on post-merge `push` to `main` when releasable files (`src/*.*`, `AGENTS.md`, `DEVELOPMENT.md`, `README.md`, `pyproject.toml`, `requirements.txt`) change.
 - **Version Tagging**: Tag releases on `main` using Semantic Versioning (`vMAJOR.MINOR.PATCH`) via `make promote` (`.bin/gitversion --prefix v bump auto`).
