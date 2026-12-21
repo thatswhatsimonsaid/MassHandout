@@ -3,12 +3,12 @@ from typing import Dict, List
 
 import pytest
 
-from src.bible_reading_retrieval.catholic_readings_models import (
+from src.liturgy_of_the_word.bible_reading_retrieval.catholic_readings_models import (
     DailyReading,
     HolySaturdayAdditionalReadings,
 )
-from src.bible_reading_retrieval.english import english_catholic_readings_api
-from src.bible_reading_retrieval.vietnamese import vietnamese_catholic_readings_api
+from src.liturgy_of_the_word.bible_reading_retrieval.english import english_catholic_readings_api
+from src.liturgy_of_the_word.bible_reading_retrieval.vietnamese import vietnamese_catholic_readings_api
 
 
 class _DummyResponse:

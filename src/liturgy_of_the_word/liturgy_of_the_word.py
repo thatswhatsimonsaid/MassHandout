@@ -4,14 +4,18 @@ from datetime import date
 from typing import List, Optional
 
 from src.bible_generate_json.bible_dataset_service import BibleLanguage
-from src.bible_reading_retrieval.bible_reading_retrieval_service import retrieve_reading_passages_for_date
-from src.ordo.liturgical_calendar_api import LiturgicalCalendarAPIWrapper
+from src.liturgy_of_the_word.bible_reading_retrieval.bible_reading_retrieval_service import (
+    retrieve_reading_passages_for_date,
+)
+from src.liturgy_of_the_word.ordo.liturgical_calendar_api import LiturgicalCalendarAPIWrapper
 
 
 def _parse_named_cli_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     today = date.today()
 
-    parser = argparse.ArgumentParser(description="Fetch Catholic daily readings and liturgical calendar info.")
+    parser = argparse.ArgumentParser(
+        description="Fetch Catholic Liturgy of the Word information for a specified date - daily readings and Liturgical Calendar (Ordo) info."
+    )
     parser.add_argument("-d", "--day", type=int, default=today.day, help="Day of the month (default: today)")
     parser.add_argument("-m", "--month", type=int, default=today.month, help="Month of the year (default: today)")
     parser.add_argument("-y", "--year", type=int, default=today.year, help="Four-digit year (default: today)")

@@ -4,7 +4,7 @@ from typing import List, Mapping
 import requests
 from attr import dataclass
 
-from src.bible_reading_retrieval.catholic_readings_models import (
+from src.liturgy_of_the_word.bible_reading_retrieval.catholic_readings_models import (
     DailyReading,
     convert_raw_json_to_daily_readings,
 )

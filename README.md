@@ -2,6 +2,25 @@
 
 Welcome! This friendly tool helps you quickly and easily create beautiful, ready-to-print Catholic Mass booklets in both English and Vietnamese. Say goodbye to manual copy-pasting and formatting headaches!
 
+## Contributors
+
+- **Project Lead (and Ủy Viên `Ban Phụng Vụ`):** `Tr. Simon Nguyen`
+- **Software Development (Technical):** `Tr. Andrew Tran` (**`Tech-Lead`**)
+- **Consultants:**
+  - **Ủy Viên `Ban Ơn Gọi`:** `Tr. Dan Dinh`
+  - (And) All members of `Ban Chấp Hành Trung Ương (BCHTU) Ban Phụng Vụ`
+
+## `High-Level` System Design Diagram
+
+![Mass-Handout-High-Level-System-Design-Diagram](./images/mass_handout_high_level_system_design_diagram.png)
+
+- Integrates with the following (`"systems"` (i.e. `repositories`)):
+  - Input:
+    - `Catholic-Readings-English-API` (`CREA`): https://github.com/AndrewTran03/catholic-readings-english-api
+    - `Catholic-Readings-Vietnamese-API` (`CRVA`): https://github.com/AndrewTran03/catholic-readings-vietnamese-api
+  - Output:
+    - `VEYM-BHT`: https://github.com/veym-timothy/veym-bht
+
 ## What It Does 🌟
 
 * **Automatic Scripture Fetching:** Pulls the official daily scripture readings automatically (English from [USCCB](https://bible.usccb.org/) and Vietnamese from [Thanh Linh](https://thanhlinh.net/)) for any date you choose.

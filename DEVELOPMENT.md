@@ -1,6 +1,6 @@
 # Development Guide
 
-> **Keep this guide current.** Whenever a merge request (MR) introduces significant changes to the repository layout, tooling, conventions, or development workflows, please update both `DEVELOPMENT.md` and `AGENTS.md` in that same MR.
+> **Keep this guide current.** Whenever a merge request (MR) introduces significant changes to the repository layout, tooling, conventions, or development workflows, please update `DEVELOPMENT.md`, `AGENTS.md`, and (when architecture changes) the high-level system design diagram in `images/mass_handout_high_level_system_design_diagram.png` within that same MR.
 
 Welcome to the developer guide for **`MassHandout`**, a bilingual (English and Vietnamese) Catholic Mass booklet generator and liturgy data retrieval toolkit built with Python, Pydantic, `attrs`, Requests, `python-docx`, Streamlit, Pytest, and Ruff.
 
@@ -10,12 +10,19 @@ Welcome to the developer guide for **`MassHandout`**, a bilingual (English and V
 
 The active codebase is organized into modular Python packages under `src/`, paired with a Streamlit web interface (`app.py`) and standardized task runners (`Makefile`, `pyproject.toml`, `requirements.txt`):
 
-- **`src/ordo/`** — Integrates with the Liturgical Calendar API (`LiturgicalCalendarAPIWrapper`) and provides a CLI entrypoint (`main.py`) for fetching daily liturgical celebrations alongside English and Vietnamese readings.
+- **`src/liturgy_of_the_word/`** — Core Liturgy of the Word package containing CLI orchestration (`liturgy_of_the_word.py`), bilingual section enums (`liturgy_of_the_word_models.py`), Liturgical Calendar API integration (`ordo/`), and Catholic Readings API clients and retrieval services (`bible_reading_retrieval/`):
+  - **`src/liturgy_of_the_word/ordo/`** — Integrates with the Liturgical Calendar API (`LiturgicalCalendarAPIWrapper`) for fetching daily liturgical celebrations.
+  - **`src/liturgy_of_the_word/bible_reading_retrieval/`** — Integrates with the English (CREA) and Vietnamese (CRVA) Catholic Readings APIs, defines Pydantic data models (`catholic_readings_models.py`), and exposes the unified retrieval service (`bible_reading_retrieval_service.py`).
+- **`src/liturgy_of_the_eucharist/`** — Reserved package directory for Liturgy of the Eucharist assembly logic.
 - **`src/bible_generate_json/`** — Generates English (NABRE) and Vietnamese (KT2011) Catholic Bible JSON datasets, normalizes book names via enums, and exposes scripture verse parsing and lookup (`bible_dataset_service.py`).
-- **`src/bible_reading_retrieval/`** — Integrates with the English (CREA) and Vietnamese (CRVA) Catholic Readings APIs, defines Pydantic data models (`catholic_readings_models.py`) and Liturgy of the Word section enums (`liturgy_of_the_word_section.py`), and exposes the unified retrieval service (`bible_reading_retrieval_service.py`).
 - **`src/config/`** — Configuration dictionaries for single-date and batch booklet generation.
-- **`src/liturgy_of_the_word/`** — Reserved package directory for Liturgy of the Word assembly logic.
 - **Colocated Unit Tests** — Tests live alongside their modules under `src/**/` using `test_*.py` naming and `@pytest.mark.unit()` markers.
+
+### High-Level System Design Diagram
+
+![Mass-Handout-High-Level-System-Design-Diagram](./images/mass_handout_high_level_system_design_diagram.png)
+
+> **Diagram Maintenance:** Whenever an MR introduces or modifies major system components, data flows, or external integrations (e.g., `Liturgy of the Word` / CREA & CRVA, `Liturgy of the Eucharist`, `Song(s)`, `Bible API`, `Mass Handout` Dashboard, or `VEYM App`), update the diagram in Excalidraw (or your diagramming tool) and re-export `images/mass_handout_high_level_system_design_diagram.png` in the same MR.
 
 ### Key Paths
 
@@ -23,20 +30,23 @@ The active codebase is organized into modular Python packages under `src/`, pair
 |------|---------|
 | `DEVELOPMENT.md` | Human-friendly contributor and development workflow guide. |
 | `AGENTS.md` | AI agent context and repository conventions (`CLAUDE.md` and `GEMINI.md` symlink here). |
+| `README.md` | Project overview, contributors, usage guide, and embedded high-level system design diagram. |
+| `images/mass_handout_high_level_system_design_diagram.png` | High-level system design diagram (maintained in Excalidraw or an equivalent diagramming tool). |
 | `Makefile` | Common task commands (`tools`, `init`, `run`, `fmt`, `fmt-check`, `lint`, `lint-check`, `test`, `promote`, `clean`, dataset generation). |
 | `Makefile.tools` | Downloads pinned external CLI tools (`.bin/gitversion`) used for semantic version bumping. |
 | `.github/workflows/ci.yml` | Staged CI & Release Pipeline (`fmt-check`, `lint-check`, `unit-test` on PR and `main`; post-merge `detect-changes` + `promote`). |
 | `pyproject.toml` | Ruff formatting/linting configuration (`line-length = 120`, rules `F`, `W`, `I`) and Pytest discovery settings. |
 | `requirements.txt` | Pinned Python dependencies. |
 | `app.py` | Streamlit web app entrypoint for generating and emailing booklets. |
-| `src/ordo/liturgical_calendar_api.py` | Client wrapper for fetching and caching yearly/daily liturgical celebrations. |
-| `src/ordo/main.py` | CLI entrypoint for daily liturgical celebrations and bilingual reading lookups. |
+| `src/liturgy_of_the_word/liturgy_of_the_word.py` | CLI entrypoint for daily liturgical celebrations and bilingual reading lookups. |
+| `src/liturgy_of_the_word/liturgy_of_the_word_models.py` | Bilingual `StrEnum` mappings (`LiturgyOfTheWordSectionEnglish`, `LiturgyOfTheWordSectionVietnamese`) for Liturgy of the Word sections. |
+| `src/liturgy_of_the_word/ordo/liturgical_calendar_api.py` | Client wrapper for fetching and caching yearly/daily liturgical celebrations. |
+| `src/liturgy_of_the_word/bible_reading_retrieval/bible_reading_retrieval_service.py` | Unified service mapping English and Vietnamese readings into Liturgy of the Word sections. |
+| `src/liturgy_of_the_word/bible_reading_retrieval/catholic_readings_models.py` | Pydantic models (`DailyReading`, `HolySaturdayAdditionalReadings`) and JSON normalization helpers. |
+| `src/liturgy_of_the_word/bible_reading_retrieval/english/english_catholic_readings_api.py` | HTTP client and parser for the English Catholic Readings API (CREA). |
+| `src/liturgy_of_the_word/bible_reading_retrieval/vietnamese/vietnamese_catholic_readings_api.py` | HTTP client and parser for the Vietnamese Catholic Readings API (CRVA). |
+| `src/liturgy_of_the_eucharist/` | Reserved package directory for Liturgy of the Eucharist assembly logic. |
 | `src/bible_generate_json/bible_dataset_service.py` | Bible language enum, Pydantic verse reference model, and reference parsing/lookup. |
-| `src/bible_reading_retrieval/bible_reading_retrieval_service.py` | Unified service mapping English and Vietnamese readings into Liturgy of the Word sections. |
-| `src/bible_reading_retrieval/catholic_readings_models.py` | Pydantic models (`DailyReading`, `HolySaturdayAdditionalReadings`) and JSON normalization helpers. |
-| `src/bible_reading_retrieval/liturgy_of_the_word_section.py` | Bilingual `StrEnum` mappings for Liturgy of the Word sections. |
-| `src/bible_reading_retrieval/english/english_catholic_readings_api.py` | HTTP client and parser for the English Catholic Readings API (CREA). |
-| `src/bible_reading_retrieval/vietnamese/vietnamese_catholic_readings_api.py` | HTTP client and parser for the Vietnamese Catholic Readings API (CRVA). |
 | `src/config/` | Booklet generation settings (`single_config.py`, `experiment_config.py`). |
 
 ---
@@ -62,7 +72,7 @@ The active codebase is organized into modular Python packages under `src/`, pair
    Include `PYTHONPATH=.` when invoking modules under `src/`:
 
    ```bash
-   PYTHONPATH=. python3 -m src.ordo.main
+   PYTHONPATH=. python3 -m src.liturgy_of_the_word.liturgy_of_the_word
    ```
 
 4. **Regenerate Bible JSON datasets (when needed):**
@@ -120,7 +130,7 @@ All formatting, linting, and unit test checks are wrapped in the `Makefile` and 
 - **Pre-Merge Checklist**:
   1. Ensure `make fmt-check`, `make lint-check`, and `make test` all pass.
   2. Verify functionality (include unit tests and/or UI screenshots when applicable).
-  3. Update `DEVELOPMENT.md` and `AGENTS.md` if core modules, tooling, or workflows changed.
+  3. Update `DEVELOPMENT.md` and `AGENTS.md` if core modules, tooling, or workflows changed, and keep `images/mass_handout_high_level_system_design_diagram.png` (in Excalidraw or elsewhere) up to date when high-level system architecture or integrations change.
   4. Obtain MR approval before merging into `main`.
 - **CI Policy**: `.github/workflows/ci.yml` runs `fmt-check`, `lint-check`, and `unit-test` on both `pull_request` (`main`) and post-merge `push` (`main`), and runs `detect-changes` + `promote` on post-merge `push` to `main` when releasable files (`src/*.*`, `AGENTS.md`, `DEVELOPMENT.md`, `README.md`, `pyproject.toml`, `requirements.txt`) change.
 - **Version Tagging**: Tag releases on `main` using Semantic Versioning (`vMAJOR.MINOR.PATCH`) via `make promote` (`.bin/gitversion --prefix v bump auto`).
