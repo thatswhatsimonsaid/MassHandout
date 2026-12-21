@@ -2,19 +2,23 @@ from datetime import date
 from typing import List, Mapping
 
 import requests
+from attr import dataclass
 
 from src.bible_reading_retrieval.catholic_readings_models import (
     DailyReading,
     convert_raw_json_to_daily_readings,
 )
 
-ENGLISH_READINGS_BASE_URL = "https://andrewtran03.github.io/catholic-readings-english-api/readings"
-REQUEST_TIMEOUT_SECONDS = 30
+
+@dataclass
+class CONSTANTS:
+    ENGLISH_READINGS_BASE_URL = "https://andrewtran03.github.io/catholic-readings-english-api/readings"
+    REQUEST_TIMEOUT_SECONDS = 30
 
 
 def _fetch_english_readings_json(reading_date: date) -> Mapping[str, object]:
-    url = f"{ENGLISH_READINGS_BASE_URL}/{reading_date.year}/{reading_date.month:02d}-{reading_date.day:02d}.json"
-    res = requests.get(url, timeout=REQUEST_TIMEOUT_SECONDS)
+    url = f"{CONSTANTS.ENGLISH_READINGS_BASE_URL}/{reading_date.year}/{reading_date.month:02d}-{reading_date.day:02d}.json"
+    res = requests.get(url, timeout=CONSTANTS.REQUEST_TIMEOUT_SECONDS)
     res.raise_for_status()
     return dict(res.json())
 
