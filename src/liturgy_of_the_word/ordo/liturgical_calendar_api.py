@@ -8,20 +8,20 @@ import requests
 # OpenAPI Specification: https://litcal.johnromanodorazio.com/dist/
 # Frontend Website (for Testing): https://litcal.johnromanodorazio.com/
 class LiturgicalCalendarAPIWrapper:
-    __year: int
-    __yearly_cache: Dict[int, List[Dict[str, object]]]
+    _year: int
+    _yearly_cache: Dict[int, List[Dict[str, object]]]
 
     def __init__(self, year: int):
-        self.__year = year
-        self.__yearly_cache = {}
+        self._year = year
+        self._yearly_cache = {}
 
     def get_year(self) -> int:
-        return self.__year
+        return self._year
 
     def get_yearly_ordo_liturgical_calendar_info(self, year: Optional[int] = None) -> List[Dict[str, object]]:
-        requested_year = year if year is not None else self.__year
-        if requested_year in self.__yearly_cache:
-            return self.__yearly_cache[requested_year]
+        requested_year = year if year is not None else self._year
+        if requested_year in self._yearly_cache:
+            return self._yearly_cache[requested_year]
 
         req_headers = {"accept": "application/json", "Accept-Language": "en-US"}
         lit_cal_url = f"https://litcal.johnromanodorazio.com:443/api/v5/calendar/{requested_year}?year_type=CIVIL"
@@ -31,7 +31,7 @@ class LiturgicalCalendarAPIWrapper:
 
         raw_entries = lit_cal_all_data.get("litcal", [])
         litcal_yearly_info = [dict(entry) for entry in raw_entries if isinstance(entry, dict)]
-        self.__yearly_cache[requested_year] = litcal_yearly_info
+        self._yearly_cache[requested_year] = litcal_yearly_info
         return litcal_yearly_info
 
     def _filter_litcal_entries_by_date(
