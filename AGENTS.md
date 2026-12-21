@@ -20,7 +20,9 @@ AI Agent Context for `MassHandout` — A bilingual (English and Vietnamese) Cath
 | Path | Purpose |
 |------|---------|
 | `AGENTS.md` | Primary AI agent context and repository conventions (`CLAUDE.md` and `GEMINI.md` symlink here). |
-| `Makefile` | Developer task runner (`run`, `fmt`, `fmt-check`, `lint`, `lint-check`, `test`, dataset generation). |
+| `Makefile` | Developer task runner (`tools`, `init`, `run`, `fmt`, `fmt-check`, `lint`, `lint-check`, `test`, `promote`, `clean`, dataset generation). |
+| `Makefile.tools` | Downloads pinned external CLI tools (`.bin/gitversion`) used for semantic version bumping. |
+| `.github/workflows/ci.yml` | Staged CI & Release Pipeline (branch & post-merge `fmt-check`, `lint-check`, `unit-test`; post-merge `detect-changes` + `promote`). |
 | `pyproject.toml` | Ruff formatting/linting settings (`line-length = 120`, rules `F`, `W`, `I`) and Pytest discovery config. |
 | `requirements.txt` | Pinned Python package dependencies. |
 | `app.py` | Streamlit web application entrypoint for booklet generation and email delivery. |
@@ -36,7 +38,7 @@ AI Agent Context for `MassHandout` — A bilingual (English and Vietnamese) Cath
 
 ## Coding Conventions
 
-- **Version Tagging**: Use Semantic Versioning (`vMAJOR.MINOR.PATCH`) via annotated Git tags on the `main` branch for releases.
+- **Version Tagging**: Use Semantic Versioning (`vMAJOR.MINOR.PATCH`) via annotated Git tags on the `main` branch for releases. Post-merge releases are automated via `make promote` (`.bin/gitversion --prefix v bump auto`) in `.github/workflows/ci.yml` whenever releasable files change.
 - **Formatting & Linting**: Governed by `pyproject.toml` and `Makefile` using `ruff`:
   - Line length: `120` characters; double quotes; LF line endings; 4-space indentation; docstring code formatting enabled.
   - Lint rule selection: `F` (Pyflakes), `W` (pycodestyle warnings), `I` (isort import sorting).
@@ -67,4 +69,4 @@ AI Agent Context for `MassHandout` — A bilingual (English and Vietnamese) Cath
 - **Branch Naming**: `mass-booklet-generator-####`
 - **MR Title**: `[MBG-####] <feature title>`
 - **MR Description**: Briefly describe all tasks completed in that MR.
-- **CI Policy**: GitHub CI should run all validation jobs (formatting check, lint check, and tests) on every non-`main` branch push (note: `.github/workflows/` is not yet present in the repo and should be configured to enforce these checks).
+- **CI Policy**: `.github/workflows/ci.yml` runs `fmt-check`, `lint-check`, and `unit-test` on both `pull_request` (`main`) and post-merge `push` (`main`), and runs `detect-changes` + `promote` (bumping/pushing a `v*` tag and creating a GitHub Release) on post-merge `push` to `main` when releasable files (`src/*.*`, `AGENTS.md`, `DEVELOPMENT.md`, `README.md`, `pyproject.toml`, `requirements.txt`) change.

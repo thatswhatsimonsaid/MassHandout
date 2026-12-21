@@ -23,7 +23,9 @@ The active codebase is organized into modular Python packages under `src/`, pair
 |------|---------|
 | `DEVELOPMENT.md` | Human-friendly contributor and development workflow guide. |
 | `AGENTS.md` | AI agent context and repository conventions (`CLAUDE.md` and `GEMINI.md` symlink here). |
-| `Makefile` | Common task commands (`run`, `fmt`, `fmt-check`, `lint`, `lint-check`, `test`, dataset generation). |
+| `Makefile` | Common task commands (`tools`, `init`, `run`, `fmt`, `fmt-check`, `lint`, `lint-check`, `test`, `promote`, `clean`, dataset generation). |
+| `Makefile.tools` | Downloads pinned external CLI tools (`.bin/gitversion`) used for semantic version bumping. |
+| `.github/workflows/ci.yml` | Staged CI & Release Pipeline (`fmt-check`, `lint-check`, `unit-test` on PR and `main`; post-merge `detect-changes` + `promote`). |
 | `pyproject.toml` | Ruff formatting/linting configuration (`line-length = 120`, rules `F`, `W`, `I`) and Pytest discovery settings. |
 | `requirements.txt` | Pinned Python dependencies. |
 | `app.py` | Streamlit web app entrypoint for generating and emailing booklets. |
@@ -120,5 +122,5 @@ All formatting, linting, and unit test checks are wrapped in the `Makefile` and 
   2. Verify functionality (include unit tests and/or UI screenshots when applicable).
   3. Update `DEVELOPMENT.md` and `AGENTS.md` if core modules, tooling, or workflows changed.
   4. Obtain MR approval before merging into `main`.
-- **CI Policy**: GitHub CI should run formatting, linting, and unit tests on every non-`main` branch push (note: `.github/workflows/` is not yet configured in the repository).
-- **Version Tagging**: Tag releases on `main` using Semantic Versioning (`vMAJOR.MINOR.PATCH`) via annotated Git tags.
+- **CI Policy**: `.github/workflows/ci.yml` runs `fmt-check`, `lint-check`, and `unit-test` on both `pull_request` (`main`) and post-merge `push` (`main`), and runs `detect-changes` + `promote` on post-merge `push` to `main` when releasable files (`src/*.*`, `AGENTS.md`, `DEVELOPMENT.md`, `README.md`, `pyproject.toml`, `requirements.txt`) change.
+- **Version Tagging**: Tag releases on `main` using Semantic Versioning (`vMAJOR.MINOR.PATCH`) via `make promote` (`.bin/gitversion --prefix v bump auto`).
