@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "commitMessagePrefix": "[MBG-0000] (Renovate-Bot) ",
+  "commitMessagePrefix": "[MH-0000] (Renovate-Bot) ",
   "extends": [
       "config:recommended"
     ],
