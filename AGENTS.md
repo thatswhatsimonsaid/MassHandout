@@ -76,7 +76,7 @@ AI Agent Context for `MassHandout` — A bilingual (English and Vietnamese) Cath
 
 ## Commit & MR Conventions
 
-- **Branch Naming**: `mass-booklet-generator-####`
-- **MR Title**: `[MBG-####] <feature title>`
+- **Branch Naming**: `mass-handout-####`
+- **MR Title**: `[MH-####] <feature title>`
 - **MR Description**: Briefly describe all tasks completed in that MR.
 - **CI Policy**: `.github/workflows/ci.yml` runs `fmt-check`, `lint-check`, and `unit-test` on both `pull_request` (`main`) and post-merge `push` (`main`), and runs `detect-changes` + `promote` (bumping/pushing a `v*` tag and creating a GitHub Release) on post-merge `push` to `main` when releasable files (`src/*.*`, `AGENTS.md`, `DEVELOPMENT.md`, `README.md`, `pyproject.toml`, `requirements.txt`) change.
