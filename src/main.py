@@ -5,6 +5,9 @@ from enum import StrEnum
 
 from src.build_booklet.builder import build_booklet_template_data, create_booklet_docx
 from src.config.single_config import SINGLE_CONFIG
+from src.liturgy_of_the_eucharist.liturgy_of_the_eucharist_service import (
+    generate_liturgy_of_the_eucharist_section_content,
+)
 from src.liturgy_of_the_word.liturgy_of_the_word_service import generate_liturgy_of_the_word_section_content
 
 _READING_SECTIONS = ("reading1", "psalm", "reading2", "alleluia", "gospel")
@@ -51,7 +54,8 @@ def internal_main(
         month=custom_date.month,
         year=custom_date.year,
     )
-    final_data = build_booklet_template_data(user_inputs, liturgy_content)
+    eucharist_content = generate_liturgy_of_the_eucharist_section_content()
+    final_data = build_booklet_template_data(user_inputs, liturgy_content, eucharist_content=eucharist_content)
 
     output_dir = "output"
     os.makedirs(output_dir, exist_ok=True)

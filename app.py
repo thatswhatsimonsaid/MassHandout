@@ -5,6 +5,7 @@ from email.message import EmailMessage
 
 import streamlit as st
 
+from src.liturgy_of_the_eucharist.liturgy_of_the_eucharist_models import LiturgyOfTheEucharistLanguage
 from src.main import ReadingLanguageMode, internal_main
 
 
@@ -62,12 +63,19 @@ def main():
     )
     org_name = st.text_input("Organization / Chapter", value="VEYM Chapter", required=True)
     selected_language = st.radio(
-        "Reading Language",
+        "Liturgy of the Word (Reading(s)) Language",
         options=[mode.value for mode in ReadingLanguageMode],
         index=2,
         horizontal=True,
     )
     language_mode = ReadingLanguageMode(selected_language)
+
+    st.radio(
+        "Liturgy of the Eucharist Language",
+        options=[lang.value for lang in LiturgyOfTheEucharistLanguage],
+        index=1,
+        horizontal=True,
+    )
 
     if st.button("Generate & Email Booklet"):
         if len(user_email) > 0:
