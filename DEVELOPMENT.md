@@ -124,8 +124,8 @@ All formatting, linting, and unit test checks are wrapped in the `Makefile` and 
 ## Git, Merge Request & Release Workflow
 
 - **Never push directly to `main`.** Always work on a dedicated feature branch.
-- **Branch Naming**: `mass-booklet-generator-####`
-- **MR Title**: `[MBG-####] <feature title>`
+- **Branch Naming**: `mass-handout-####`
+- **MR Title**: `[MH-####] <feature title>`
 - **MR Description**: Briefly summarize all tasks completed in the MR.
 - **Pre-Merge Checklist**:
   1. Ensure `make fmt-check`, `make lint-check`, and `make test` all pass.
