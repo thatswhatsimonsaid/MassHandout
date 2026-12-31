@@ -1,16 +1,19 @@
-import asyncio
 import os
 import smtplib
+from datetime import date
 from email.message import EmailMessage
 
 import streamlit as st
 
-from src.main import internal_main
+from src.main import ReadingLanguageMode, internal_main
 
 
-def generate_booklet_from_web(date_str: str, org_name: str) -> str:
-    filename = asyncio.run(internal_main(custom_date=date_str, custom_org=org_name))
-    return filename
+def generate_booklet_from_web(
+    target_date: date,
+    org_name: str,
+    language_mode: ReadingLanguageMode = ReadingLanguageMode.MIXED,
+) -> str:
+    return internal_main(custom_date=target_date, custom_org=org_name, language_mode=language_mode)
 
 
 def send_email_with_attachment(recipient_email: str, file_path: str):
@@ -49,26 +52,38 @@ def send_email_with_attachment(recipient_email: str, file_path: str):
 def main():
     st.title("📖 VEYM Mass Booklet Generator")
 
-    user_email = st.text_input("Your Email Address")
-    target_date = st.text_input("Mass Date (MMDDYY)", value="093026")
-    org_name = st.text_input("Organization / Chapter", value="VEYM Chapter")
+    user_email = st.text_input("Your Email Address", type="email", value="simon.nguyen1@veym.net", required=True)
+    target_date = st.date_input(
+        "Mass Date (MMDDYY)",
+        value=date.today(),
+        required=True,
+        min_value=date(month=1, day=1, year=2025),
+        max_value=date.today(),
+    )
+    org_name = st.text_input("Organization / Chapter", value="VEYM Chapter", required=True)
+    selected_language = st.radio(
+        "Reading Language",
+        options=[mode.value for mode in ReadingLanguageMode],
+        index=2,
+        horizontal=True,
+    )
+    language_mode = ReadingLanguageMode(selected_language)
 
     if st.button("Generate & Email Booklet"):
-        if user_email:
+        if len(user_email) > 0:
             with st.spinner("Generating your booklet and dispatching email..."):
                 try:
                     # 1. Run core generation logic returning the .docx path
-                    output_path = generate_booklet_from_web(target_date, org_name)
+                    output_path = generate_booklet_from_web(target_date, org_name, language_mode)
 
-                    # 2. Send via SMTP from simon.nguyen1@veym.net
+                    # 2. Send via SMTP to the specified email (default: 'simon.nguyen1@veym.net')
                     send_email_with_attachment(user_email, output_path)
 
                     st.success(f"Success! Your booklet has been emailed to {user_email}.")
                 except Exception as e:
                     st.error(f"An error occurred: {e}")
-    else:
-        # Fix: Corrected indentation alignment to match `if st.button` block
-        st.error("Please provide a valid email address.")
+        else:
+            st.error("Please provide a valid (non-empty) email address.")
 
 
 if __name__ == "__main__":

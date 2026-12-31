@@ -7,12 +7,12 @@ import json
 import os
 import re
 import time
+from dataclasses import dataclass
 from enum import IntEnum
 from pathlib import Path
 from typing import Any, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 import requests
-from attr import dataclass
 from bs4 import BeautifulSoup, Comment, NavigableString, Tag
 from pydantic import BaseModel
 

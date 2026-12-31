@@ -39,11 +39,11 @@ SINGLE_CONFIG = {
     # 🌐 Language settings for your readings!
     # Options for "lang":
     #   - "eng" (pulls automatically from USCCB)
-    #   - "viet" (pulls automatically from Thanh Linh)
+    #   - "viet" (pulls automatically from ThanhLinh/KTCGKPV)
     # "option_index": usually 0 (picks the first reading option if there's an "OR" choice)
     "reading1": {"lang": "eng", "option_index": 0},
     "psalm": {"lang": "viet", "option_index": 0},
-    "reading2": {"lang": "eng", "option_index": 0},
+    "reading2": {"lang": "viet", "option_index": 0},
     "alleluia": {"lang": "viet", "option_index": 0},
     "gospel": {"lang": "eng", "option_index": 0},
 }

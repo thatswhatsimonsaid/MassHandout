@@ -20,9 +20,16 @@ LiturgyOfTheWordSectionEnum = Union[Type[LiturgyOfTheWordSectionEnglish], Type[L
 _ADDITIONAL_READING_ORDINALS: Tuple[str, ...] = ("third", "fourth", "fifth", "sixth", "seventh")
 
 
+class PsalmPassage(TypedDict):
+    refrain: str
+    verses: List[str]
+
+
 class MassReadingPassages(TypedDict):
     title: str
     readings: Dict[LiturgyOfTheWordSection, str]
+    citations: Dict[LiturgyOfTheWordSection, str]
+    psalm: PsalmPassage
     additionalReadings: NotRequired[Dict[LiturgyOfTheWordSection, str]]
 
 
@@ -50,6 +57,22 @@ def _build_sections_for_reading(
     sections[section_enum.GOSPEL_ACCLAMATION] = entry.gospelAcclamationText
     sections[section_enum.GOSPEL] = entry.gospelReadingText
     return sections
+
+
+def _build_citations_for_reading(
+    entry: DailyReading,
+    section_enum: LiturgyOfTheWordSectionEnum,
+) -> Dict[LiturgyOfTheWordSection, str]:
+    citations: Dict[LiturgyOfTheWordSection, str] = {
+        section_enum.FIRST_READING: entry.firstReadingBibleReference,
+        section_enum.RESPONSORIAL_PSALM: entry.responsorialPsalmBibleReference,
+        section_enum.GOSPEL: entry.gospelReadingBibleReference,
+    }
+    if entry.secondReadingBibleReference is not None:
+        citations[section_enum.SECOND_READING] = entry.secondReadingBibleReference
+    if entry.gospelAcclamationBibleReference is not None:
+        citations[section_enum.GOSPEL_ACCLAMATION] = entry.gospelAcclamationBibleReference
+    return citations
 
 
 def _build_additional_reading_sections(
@@ -93,6 +116,11 @@ def retrieve_reading_passages_for_date(
         mass_passages: MassReadingPassages = {
             "title": entry.title,
             "readings": _build_sections_for_reading(entry, section_enum),
+            "citations": _build_citations_for_reading(entry, section_enum),
+            "psalm": {
+                "refrain": entry.responsorialPsalmRefrain,
+                "verses": list(entry.responsorialPsalmVerses),
+            },
         }
         if entry.additionalReadings is not None:
             mass_passages["additionalReadings"] = _build_additional_reading_sections(

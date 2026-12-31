@@ -1,8 +1,8 @@
+from dataclasses import dataclass
 from datetime import date
 from typing import List, Mapping
 
 import requests
-from attr import dataclass
 
 from src.liturgy_of_the_word.bible_reading_retrieval.catholic_readings_models import (
     DailyReading,

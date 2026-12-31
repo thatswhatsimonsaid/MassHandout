@@ -71,6 +71,15 @@ def test_retrieve_reading_passages_for_date_english_weekday(monkeypatch: pytest.
                 LiturgyOfTheWordSectionEnglish.GOSPEL_ACCLAMATION: "Alleluia.",
                 LiturgyOfTheWordSectionEnglish.GOSPEL: "Gospel text.",
             },
+            "citations": {
+                LiturgyOfTheWordSectionEnglish.FIRST_READING: "Gen 1:1",
+                LiturgyOfTheWordSectionEnglish.RESPONSORIAL_PSALM: "Ps 1:1",
+                LiturgyOfTheWordSectionEnglish.GOSPEL: "Jn 1:1",
+            },
+            "psalm": {
+                "refrain": "Refrain text.",
+                "verses": ["Verse 1.", "Verse 2."],
+            },
         }
     ]
 
@@ -119,6 +128,15 @@ def test_retrieve_reading_passages_for_date_vietnamese_multiple_masses(monkeypat
                 LiturgyOfTheWordSectionVietnamese.GOSPEL_ACCLAMATION: "Ha-lê-lui-a sáng.",
                 LiturgyOfTheWordSectionVietnamese.GOSPEL: "Tin Mừng sáng.",
             },
+            "citations": {
+                LiturgyOfTheWordSectionVietnamese.FIRST_READING: "Gen 1:1",
+                LiturgyOfTheWordSectionVietnamese.RESPONSORIAL_PSALM: "Ps 1:1",
+                LiturgyOfTheWordSectionVietnamese.GOSPEL: "Jn 1:1",
+            },
+            "psalm": {
+                "refrain": "Đáp sáng.",
+                "verses": ["1. Câu sáng."],
+            },
         },
         {
             "title": "LỄ GIÁNG SINH - Thánh lễ Vọng",
@@ -128,6 +146,16 @@ def test_retrieve_reading_passages_for_date_vietnamese_multiple_masses(monkeypat
                 LiturgyOfTheWordSectionVietnamese.SECOND_READING: "Bài đọc 2 vọng.",
                 LiturgyOfTheWordSectionVietnamese.GOSPEL_ACCLAMATION: "Ha-lê-lui-a vọng.",
                 LiturgyOfTheWordSectionVietnamese.GOSPEL: "Tin Mừng vọng.",
+            },
+            "citations": {
+                LiturgyOfTheWordSectionVietnamese.FIRST_READING: "Gen 1:1",
+                LiturgyOfTheWordSectionVietnamese.RESPONSORIAL_PSALM: "Ps 1:1",
+                LiturgyOfTheWordSectionVietnamese.SECOND_READING: "Cv 13,16-17",
+                LiturgyOfTheWordSectionVietnamese.GOSPEL: "Jn 1:1",
+            },
+            "psalm": {
+                "refrain": "Đáp vọng.",
+                "verses": ["1. Câu vọng."],
             },
         },
     ]
@@ -198,6 +226,16 @@ def test_retrieve_reading_passages_for_date_holy_saturday_additional_readings(
                 LiturgyOfTheWordSectionEnglish.SECOND_READING: "Second reading text.",
                 LiturgyOfTheWordSectionEnglish.GOSPEL_ACCLAMATION: "Alleluia.",
                 LiturgyOfTheWordSectionEnglish.GOSPEL: "Gospel text.",
+            },
+            "citations": {
+                LiturgyOfTheWordSectionEnglish.FIRST_READING: "Gen 1:1",
+                LiturgyOfTheWordSectionEnglish.RESPONSORIAL_PSALM: "Ps 1:1",
+                LiturgyOfTheWordSectionEnglish.SECOND_READING: "Gen 22:1-18",
+                LiturgyOfTheWordSectionEnglish.GOSPEL: "Jn 1:1",
+            },
+            "psalm": {
+                "refrain": "Refrain text.",
+                "verses": ["Verse 1.", "Verse 2."],
             },
             "additionalReadings": {
                 LiturgyOfTheWordSectionEnglish.SECOND_RESPONSORIAL_PSALM: "Psalm 2 refrain.\nPsalm 2 verse.",

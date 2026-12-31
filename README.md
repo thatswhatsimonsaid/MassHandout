@@ -2,6 +2,8 @@
 
 Welcome! This friendly tool helps you quickly and easily create beautiful, ready-to-print Catholic Mass booklets in both English and Vietnamese. Say goodbye to manual copy-pasting and formatting headaches!
 
+---
+
 ## Contributors
 
 - **Project Lead (and Ủy Viên `Ban Phụng Vụ`):** `Tr. Simon Nguyen`
@@ -9,6 +11,8 @@ Welcome! This friendly tool helps you quickly and easily create beautiful, ready
 - **Consultants:**
   - **Ủy Viên `Ban Ơn Gọi`:** `Tr. Dan Dinh`
   - (And) All members of `Ban Chấp Hành Trung Ương (BCHTU) Ban Phụng Vụ`
+
+---
 
 ## `High-Level` System Design Diagram
 
@@ -21,9 +25,11 @@ Welcome! This friendly tool helps you quickly and easily create beautiful, ready
   - Output:
     - `VEYM-BHT`: https://github.com/veym-timothy/veym-bht
 
+---
+
 ## What It Does 🌟
 
-* **Automatic Scripture Fetching:** Pulls the official daily scripture readings automatically (English from [USCCB](https://bible.usccb.org/) and Vietnamese from [Thanh Linh](https://thanhlinh.net/)) for any date you choose.
+* **Automatic Scripture Fetching:** Pulls the official daily scripture readings and liturgical celebrations automatically via the [Catholic-Readings-English-API](https://github.com/AndrewTran03/catholic-readings-english-api) (CREA), [Catholic-Readings-Vietnamese-API](https://github.com/AndrewTran03/catholic-readings-vietnamese-api) (CRVA), and the Liturgical Calendar API for any date you choose.
 * **Custom Hymns & Details:** Seamlessly integrates your opening hymns, offertory songs, communion music, and church/organization name.
 * **Instant Word Documents:** Generates a polished, professionally formatted Microsoft Word document (`.docx`) saved right to your folder, ready for printing or final edits.
 
@@ -31,15 +37,16 @@ Welcome! This friendly tool helps you quickly and easily create beautiful, ready
 
 ## ⚠️ Important Note on Quality
 
-Technology is never perfect. The automated web scrapers can (and will!) miss formatting nuancess or layout updates on the source websites. **Please carefully review, proofread, and reformat every generated booklet as needed before printing or using it for Mass.**
+Technology is never perfect. Upstream API data or automated formatting can still miss edge-case layout nuances. **Please carefully review, proofread, and reformat every generated booklet as needed before printing or using it for Mass.**
 
 ---
 
 ## Folder Guide 🗂️
 
-* **`config/`**: Where your settings live. You can set up single dates or batch lists of dates and customize your hymns.
+* **`src/config/`**: Where your settings live. You can set up single dates or batch lists of dates and customize your hymns.
 * **`output/`**: Where your freshly generated Mass booklets appear like magic!
 * **`experiments/`**: Advanced cluster folder. (Note: Most users should stick to single runs; this was primarily built for bulk QA testing across a wide range of dates.)
+* **`scripts/`**: Convenience shell scripts (`single_run.sh`, `experiment_run.sh`) for running single or batch booklet generation.
 * **`src/`**: The behind-the-scenes engine that does all the heavy lifting.
 
 ---
@@ -47,19 +54,25 @@ Technology is never perfect. The automated web scrapers can (and will!) miss for
 ## How to Use It 🚀
 
 ### 0. Customize Your Settings (Before You Run!)
-Before running either script, make sure to update your settings inside the **`config/`** folder to match your event and preferences:
+Before running either script, make sure to update your settings inside the **`src/config/`** folder to match your event and preferences:
 * **`date`**: Enter your target Mass date in `MMDDYY` format.
 * **`organization`**: Type the name of your church, community, or group.
 * **`event_name`**: Specify the name of the special Mass or event (e.g., Sunday Mass, Feast Day).
 * **`hymns`**: Customize your titles, choruses, and verses for the opening, offertory, communion, and closing/recessional songs.
-* **`reading1`, `psalm`, `reading2`, `alleluia`, `gospel`**: Set your preferred languages (`"eng"` for USCCB English readings or `"viet"` for Thanh Linh Vietnamese readings) and choose your option index if there are multiple choices.
+* **`reading1`, `psalm`, `reading2`, `alleluia`, `gospel`**: Set your preferred languages (`"eng"` for CREA English readings or `"viet"` for CRVA Vietnamese readings) and choose your option index if there are multiple choices.
 
 ### 1. Create a Single Booklet (Recommended!)
 
 For everyday use, simply run a single generation:
 
 ```bash
-./single_run.sh
+./scripts/single_run.sh
+```
+
+Or launch the Streamlit web interface with:
+
+```bash
+make run
 ```
 
 Your finished document will pop right into the **`output/`** folder!
@@ -69,7 +82,7 @@ Your finished document will pop right into the **`output/`** folder!
 If you have access to a High-Performance Computing (HPC) cluster, you can run bulk document generations across multiple dates using:
 
 ```bash
-./experiment_run.sh
+./scripts/experiment_run.sh
 ```
 
 However, this configuration is provided primarily as an option for quality assurance. The experimental run was built by the developers to perform quality assurance checks across many dates, and the main recommendation for everyday use is to stick with the single run script. 

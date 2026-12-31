@@ -5,11 +5,11 @@ import json
 import os
 import re
 import time
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, NamedTuple, Optional
 
 import requests
-from attr import dataclass
 from bs4 import BeautifulSoup, Tag
 from bs4.element import PageElement
 from pydantic import BaseModel
