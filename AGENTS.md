@@ -11,7 +11,7 @@ AI Agent Context for `MassHandout` — A bilingual (English and Vietnamese) Cath
 - **`src/liturgy_of_the_word/`**: Core Liturgy of the Word package containing CLI orchestration and service (`liturgy_of_the_word_service.py`), bilingual section enums (`liturgy_of_the_word_models.py`), Liturgical Calendar API integration (`ordo/`), and Catholic Readings API clients and retrieval services (`bible_reading_retrieval/`):
   - **`src/liturgy_of_the_word/ordo/`**: Liturgical Calendar API integration (`LiturgicalCalendarAPIWrapper`).
   - **`src/liturgy_of_the_word/bible_reading_retrieval/`**: Client integrations for the English (CREA) and Vietnamese (CRVA) Catholic Readings APIs, Pydantic data models (`catholic_readings_models.py`), and the unified reading retrieval service (`bible_reading_retrieval_service.py`).
-- **`src/liturgy_of_the_eucharist/`**: Reserved package directory for Liturgy of the Eucharist assembly logic.
+- **`src/liturgy_of_the_eucharist/`**: Liturgy of the Eucharist models, Vietnamese responses, and assembly service (`liturgy_of_the_eucharist_service.py`).
 - **`src/build_booklet/`**: Booklet template assembly (`build_booklet_template_data`) and `.docx` rendering (`create_booklet_docx`) in `builder.py`.
 - **`src/bible_generate_json/`**: English (NABRE) and Vietnamese (KT2011) Catholic Bible JSON dataset generators, book normalization enums, and scripture verse parsing/lookup services (`bible_dataset_service.py`).
 - **`src/config/`**: Configuration modules for single-date and batch booklet generation settings.
@@ -42,7 +42,7 @@ AI Agent Context for `MassHandout` — A bilingual (English and Vietnamese) Cath
 | `src/liturgy_of_the_word/bible_reading_retrieval/catholic_readings_models.py` | Pydantic models (`DailyReading`, `HolySaturdayAdditionalReadings`) and JSON normalization helpers. |
 | `src/liturgy_of_the_word/bible_reading_retrieval/english/english_catholic_readings_api.py` | HTTP client and parser for the English Catholic Readings API (CREA). |
 | `src/liturgy_of_the_word/bible_reading_retrieval/vietnamese/vietnamese_catholic_readings_api.py` | HTTP client and parser for the Vietnamese Catholic Readings API (CRVA). |
-| `src/liturgy_of_the_eucharist/` | Reserved package directory for Liturgy of the Eucharist assembly logic. |
+| `src/liturgy_of_the_eucharist/` | Liturgy of the Eucharist models, Vietnamese responses, and service (`generate_liturgy_of_the_eucharist_section_content`). |
 | `src/bible_generate_json/bible_dataset_service.py` | Bible language enum, Pydantic verse reference model, and reference parsing/lookup logic. |
 | `src/config/` | Booklet generation configuration dictionaries (`single_config.py`, `experiment_config.py`). |
 

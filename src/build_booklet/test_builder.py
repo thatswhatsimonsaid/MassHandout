@@ -130,6 +130,9 @@ def test_build_booklet_template_data_populates_bilingual_sections_and_citations(
         "gospel": "Khi ấy, Đức Giê-su thấy ông Na-tha-na-en...",
     }
     assert final_data["hymns"] == {"opening": {"title": "Khúc Ca Mở Lễ", "text": "Opening lyrics"}}
+    assert isinstance(final_data["liturgy_of_the_eucharist"], list)
+    assert len(final_data["liturgy_of_the_eucharist"]) == 10
+    assert final_data["liturgy_of_the_eucharist"][0]["title"] == "LỜI TIỀN TỤNG"
 
 
 @pytest.mark.unit()
@@ -161,6 +164,14 @@ def test_create_booklet_docx_renders_readings_and_hymns(tmp_path: Path) -> None:
     assert "Đáp: Lạy Chúa, trước mặt các thiên thần, con đàn ca mừng Chúa." in joined
     assert "Jesus saw Nathanael coming toward him." in joined
     assert "Thánh Ca: Khúc Ca Mở Lễ" in joined
+    assert "LITURGY OF THE EUCHARIST / PHỤNG VỤ THÁNH THỂ" in joined
+    assert "LỜI TIỀN TỤNG" in joined
+    assert "TUNG HÔ" in joined
+    assert "Cộng Đoàn (A):" in joined
+    assert "Cộng Đoàn (B):" in joined
+    assert "Cộng Đoàn (C):" in joined
+    assert "NGHI THỨC KẾT LỄ" in joined
+    assert joined.count("Soul of Christ, sanctify me.") == 1
 
 
 @pytest.mark.unit()

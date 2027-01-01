@@ -10,6 +10,10 @@ from docx.oxml.ns import qn
 from docx.section import Section
 from docx.shared import Inches, Pt, RGBColor
 
+from src.liturgy_of_the_eucharist.liturgy_of_the_eucharist_models import LiturgyOfTheEucharistContent
+from src.liturgy_of_the_eucharist.liturgy_of_the_eucharist_service import (
+    generate_liturgy_of_the_eucharist_section_content,
+)
 from src.liturgy_of_the_word.bible_reading_retrieval.bible_reading_retrieval_service import MassReadingPassages
 from src.liturgy_of_the_word.liturgy_of_the_word_models import (
     LiturgyOfTheWordSectionEnglish,
@@ -93,8 +97,9 @@ def _resolve_section_citation(
 def build_booklet_template_data(
     user_inputs: Mapping[str, object],
     liturgy_content: LiturgyOfTheWordContent,
+    eucharist_content: Optional[LiturgyOfTheEucharistContent] = None,
 ) -> Dict[str, object]:
-    """Build the template dictionary expected by create_booklet_docx from LiturgyOfTheWordContent."""
+    """Build the template dictionary expected by create_booklet_docx from Liturgy of the Word and Eucharist content."""
     eng_first = liturgy_content.english_passages[0] if liturgy_content.english_passages else None
     viet_first = liturgy_content.vietnamese_passages[0] if liturgy_content.vietnamese_passages else None
 
@@ -139,12 +144,18 @@ def build_booklet_template_data(
     raw_hymns = user_inputs.get("hymns", {})
     hymns = dict(raw_hymns) if isinstance(raw_hymns, Mapping) else {}
 
+    resolved_eucharist = (
+        eucharist_content if eucharist_content is not None else generate_liturgy_of_the_eucharist_section_content()
+    )
+    eucharist_sections = [section.model_dump() for section in resolved_eucharist.sections]
+
     return {
         "feast_day": feast_day,
         "citations": citations,
         "eng": eng_sections,
         "viet": viet_sections,
         "hymns": hymns,
+        "liturgy_of_the_eucharist": eucharist_sections,
         "warnings": [],
     }
 
@@ -289,6 +300,59 @@ def add_hymn_section(doc: DocxDocument, label: str, hymn_data: Mapping[str, obje
     doc.add_paragraph()
 
 
+_SPEAKER_PREFIX_PATTERN = re.compile(r"^((?:Chủ [Tt]ế|Cộng Đoàn(?:\s*\([ABC]\))?|X|Đ|Ð)\s*[:.])(\s*.*)$")
+
+
+def _add_eucharist_body_block(doc: DocxDocument, block: str):
+    p = doc.add_paragraph()
+    p.paragraph_format.space_after = Pt(4)
+    p.paragraph_format.space_before = Pt(0)
+
+    lines = block.splitlines()
+    for line_idx, line in enumerate(lines):
+        match = _SPEAKER_PREFIX_PATTERN.match(line)
+        if match:
+            r_prefix = p.add_run(match.group(1))
+            r_prefix.font.bold = True
+            r_prefix.font.size = Pt(9.5)
+            r_rest = p.add_run(match.group(2))
+            r_rest.font.size = Pt(9.5)
+        else:
+            r_line = p.add_run(line)
+            r_line.font.size = Pt(9.5)
+
+        if line_idx < len(lines) - 1:
+            p.add_run("\n").font.size = Pt(9.5)
+
+
+def add_liturgy_of_the_eucharist_section(doc: DocxDocument, final_data: Mapping[str, object]):
+    """Renders the Liturgy of the Eucharist sections below the Liturgy of the Word."""
+    raw_sections = final_data.get("liturgy_of_the_eucharist")
+    if not isinstance(raw_sections, Sequence) or isinstance(raw_sections, (str, bytes)) or not raw_sections:
+        return
+
+    p_header = doc.add_paragraph()
+    p_header.paragraph_format.space_before = Pt(6)
+    p_header.paragraph_format.space_after = Pt(2)
+    r_header = p_header.add_run("LITURGY OF THE EUCHARIST / PHỤNG VỤ THÁNH THỂ")
+    r_header.font.bold = True
+    r_header.font.size = Pt(11)
+
+    for raw_section in raw_sections:
+        if not isinstance(raw_section, Mapping):
+            continue
+        raw_title = raw_section.get("title")
+        if isinstance(raw_title, str) and raw_title.strip():
+            add_heading_with_citation(doc, raw_title.strip(), "")
+
+        raw_body = raw_section.get("body")
+        if isinstance(raw_body, str) and raw_body.strip():
+            for block in raw_body.strip().split("\n\n"):
+                cleaned_block = block.strip()
+                if cleaned_block:
+                    _add_eucharist_body_block(doc, cleaned_block)
+
+
 ### CREATE BOOKLET DOCX ###
 def create_booklet_docx(
     user_inputs: Mapping[str, object],
@@ -324,25 +388,6 @@ def create_booklet_docx(
     r_bt = p_back_title.add_run("CÂU NGUYỆN & KẾT LỄ\n")
     r_bt.font.bold = True
     r_bt.font.size = Pt(11)
-
-    p_body = doc.add_paragraph()
-    p_body.paragraph_format.space_after = Pt(3)
-    r_body = p_body.add_run(
-        "Anima Christi:\n"
-        "Soul of Christ, sanctify me.\n"
-        "Body of Christ, save me.\n"
-        "Blood of Christ, embolden me.\n"
-        "Water from the side of Christ, wash me.\n"
-        "Passion of Christ, strengthen me.\n"
-        "O good Jesus, hear me.\n"
-        "Within your wounds hide me.\n"
-        "Never permit me to be parted from you.\n"
-        "From the evil Enemy defend me.\n"
-        "At the hour of my death call me and bid me come to you,\n"
-        "that with your Saints I may praise you for age upon age.\n"
-        "Amen.\n"
-    )
-    r_body.font.size = Pt(9.5)
 
     communion_hymn = hymns.get("communion")
     if isinstance(communion_hymn, Mapping):
@@ -435,6 +480,8 @@ def create_booklet_docx(
     offertory_hymn = hymns.get("offertory")
     if isinstance(offertory_hymn, Mapping):
         add_hymn_section(doc, "Offertory Hymn / Thánh Ca Tiến Lễ", offertory_hymn)
+
+    add_liturgy_of_the_eucharist_section(doc, final_data)
 
     doc.save(filename)
     print(f"Booklet handout successfully saved as {filename}!")
